@@ -7,7 +7,6 @@ local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, fals
 local widget = plugin:CreateDockWidgetPluginGui("JarvisAssistant", widgetInfo)
 widget.Title = "Jarvis · Local Assistant"
 local endpoint = "http://127.0.0.1:8765/generate"
-local model = "qwen2.5-coder:7b"
 local target, originalSource, proposedSource
 
 local root = Instance.new("Frame")
@@ -43,7 +42,7 @@ generateButton.MouseButton1Click:Connect(function()
     if not target then return end
     if prompt.Text == "" then status.Text = "Describe the change first."; return end
     status.Text = "Calling local model…"
-    local body = HttpService:JSONEncode({model = model, prompt = "Task: " .. prompt.Text .. "\n\nTarget: " .. target:GetFullName() .. "\n\nCurrent Luau source:\n" .. originalSource})
+    local body = HttpService:JSONEncode({prompt = "Task: " .. prompt.Text .. "\n\nTarget: " .. target:GetFullName() .. "\n\nCurrent Luau source:\n" .. originalSource})
     task.spawn(function()
         local ok, response = pcall(function() return HttpService:RequestAsync({Url = endpoint, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = body}) end)
         if not ok or not response.Success then status.Text = "Local bridge error. Start companion/server.py and enable Studio HTTP requests."; return end
