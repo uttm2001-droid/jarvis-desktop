@@ -7,7 +7,7 @@ Jarvis is a local-first assistant starter project. It combines a Roblox Studio p
 - **Roblox Studio plugin:** inspect selected Luau scripts, ask a local model for a complete replacement, review the proposed source, then apply it yourself.
 - **Local AI:** talks to an Ollama-compatible local server. No paid cloud model API is required. The model name and server URL are configurable.
 - **3D workstation:** create a blockout from editable box, cylinder, and sphere primitives in a browser and export a GLB for Roblox Studio's 3D importer.
-- **Mac controls:** the companion exposes a small allowlist of actions (open an app, type text, press a key, take a screenshot). Actions are not inferred and run silently: the desktop panel shows a request for you to approve before it executes.
+- **Mac controls:** the companion exposes a small allowlist of actions (open an app, type text, press a key, take a screenshot). Actions are not inferred or run silently: the desktop panel shows a request for you to approve before it executes.
 
 This is a practical starter, not a fully autonomous computer-use agent. It does not read your screen continuously, click arbitrary coordinates, or operate in the background. The computer-control endpoint binds to loopback only. You must grant macOS Accessibility permission to the Python process for keyboard and app actions; screenshot capture may require Screen Recording permission. Jarvis does not change those permissions for you.
 
@@ -37,7 +37,7 @@ A small quantized 7B/8B model is a reasonable starting point on a machine with 1
 
 3. Open `http://127.0.0.1:8765/` to use the desktop control panel. Keep the server running while using the Studio plugin.
 4. In Roblox Studio, enable **Allow HTTP Requests** in Game Settings → Security.
-5. Install `plugin/Jarvis.lua` using Studio's Plugins → Plugins Folder, then restart Studio. Select one or more Script, LocalScript, or ModuleScript instances and open Jarvis from the Plugins toolbar.
+5. Install `plugin/Jarvis.lua` using Studio's Plugins → Plugins Folder, then restart Studio. Select exactly one Script, LocalScript, or ModuleScript and open Jarvis from the Plugins toolbar.
 6. Open `modeler/index.html` in a browser to build and export a GLB.
 
 ## Desktop control permissions and safety
@@ -50,7 +50,7 @@ Do not use the typing action to submit passwords, payment details, messages, or 
 
 ## Plugin behavior
 
-Jarvis only reads scripts you select and only changes a script after you press **Apply preview**. Each model request contains the selected source and your prompt and stays on the local Ollama endpoint by default. Change the model and URL in the plugin panel if your local server differs. If you send code to a non-local endpoint, that code leaves your machine.
+Jarvis only reads scripts you select and only changes a script after you press **Apply preview**. Each model request contains the selected source and your prompt and stays on the local Ollama endpoint by default. Set `JARVIS_MODEL` and `OLLAMA_URL` before starting the companion to choose the model and server. If you send code to a non-local endpoint, that code leaves your machine.
 
 The first version uses full-source replacement to keep the preview easy to inspect. Back up or version your place before applying generated changes. Review code before applying it.
 
