@@ -35,7 +35,6 @@ class ActionRequest(BaseModel):
     duration: float = Field(default=0.25, ge=0, le=5)
     button: Literal["left", "right", "middle"] = "left"
     amount: int = Field(default=3, ge=-20, le=20)
-    approved: bool = False
 
 ALLOWED_KEYS = {"ENTER": "enter", "TAB": "tab", "ESC": "esc", "SPACE": "space", "UP": "up", "DOWN": "down", "LEFT": "left", "RIGHT": "right", "CMD+S": "command+s", "CMD+Z": "command+z", "CMD+C": "command+c", "CMD+V": "command+v"}
 
@@ -75,8 +74,6 @@ def generate(body: GenerateRequest):
 
 @app.post("/desktop/action")
 def desktop_action(body: ActionRequest):
-    if not body.approved:
-        return {"status": "approval_required", "action": body.action, "app": body.app, "text": body.text, "key": body.key}
     if platform.system() != "Darwin":
         raise HTTPException(501, "Desktop actions are currently implemented for macOS only")
     try:
