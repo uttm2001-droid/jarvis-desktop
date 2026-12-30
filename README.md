@@ -1,31 +1,33 @@
-# Jarvis for Roblox Studio and your Mac
+# Jarvis Desktop
 
-Jarvis is a local-first assistant starter project. It combines a Roblox Studio plugin, a local model bridge, a procedural 3D workstation, and an opt-in macOS desktop-control prototype.
+Jarvis is a local-first desktop assistant starter for macOS. It can launch installed apps, move the visible pointer, click, scroll, type, press an approved key, and capture the screen. Each command is shown with its arguments and waits for your approval. The normal OS cursor is used, so you can watch it move and take control at any time.
 
-## What works in this first version
+This is an early, user-steered desktop controller, not an autonomous agent. It does not yet look at a screenshot and decide the next action on its own. You tell it where to move/click and what to type. Its keyboard and pointer actions can be sent to a foreground app, including games, but compatibility varies and this project has not been validated across apps or games.
 
-- **Roblox Studio plugin:** inspect selected Luau scripts, ask a local model for a complete replacement, review the proposed source, then apply it yourself.
-- **Local AI:** talks to an Ollama-compatible local server. No paid cloud model API is required. The model name and server URL are configurable.
-- **3D workstation:** create a blockout from editable box, cylinder, and sphere primitives in a browser and export a GLB for Roblox Studio's 3D importer.
-- **Mac controls:** the companion exposes a small allowlist of actions (open an app, type text, press a key, take a screenshot). Actions are not inferred or run silently: the desktop panel shows a request for you to approve before it executes.
+## Features
 
-This is a practical starter, not a fully autonomous computer-use agent. It does not read your screen continuously, click arbitrary coordinates, or operate in the background. The computer-control endpoint binds to loopback only. You must grant macOS Accessibility permission to the Python process for keyboard and app actions; screenshot capture may require Screen Recording permission. Jarvis does not change those permissions for you.
+- **Visible desktop control:** use the actual Mac pointer with adjustable travel time, clicks, scroll, keyboard input, and app launch.
+- **Local AI bridge:** configurable Ollama-compatible local model endpoint. A paid cloud model API is not required for the local setup.
+- **3D workstation:** create a blockout from box, cylinder, and sphere primitives in a browser and export GLB for Studio's 3D importer.
+- **Optional Roblox Studio plugin:** inspect a selected Luau script and preview a full source replacement before applying it. Jarvis is a desktop assistant; this plugin is one optional tool.
+
+The local model bridge is currently used for the optional Luau script workflow, not for autonomous screen understanding. Blood is not an AI model or an AI-specific language. It is an early pre-alpha systems language, so Python remains the companion runtime for this prototype.
 
 ## Requirements
 
-- macOS 13 or later for the desktop-control prototype.
-- Python 3.10+ for the local bridge.
-- Ollama installed locally, or another service that implements Ollama's `/api/generate` shape. Ollama is optional for testing the UI and desktop actions.
-- Roblox Studio for the plugin. The plugin needs Studio's **Allow HTTP Requests** setting enabled to contact `127.0.0.1`.
+- macOS 13 or later for desktop controls.
+- Python 3.10+ for the local companion.
+- Ollama installed locally for AI requests. It is optional for using the desktop controls.
 - A modern browser for the modeler.
+- Roblox Studio only if you want to use the optional plugin.
 
 ### Local model hardware
 
-A small quantized 7B/8B model is a reasonable starting point on a machine with 16 GB of unified/system memory; 32 GB gives more room for larger models and context. Larger 14B+ models generally need more memory and run more slowly, especially on CPU. Exact speed and quality depend on the model, quantization, context size, and hardware. Jarvis makes no claim that a local model beats Claude Opus 5.6.
+A small quantized 7B/8B model is a reasonable starting point on a machine with 16 GB of unified/system memory; 32 GB gives more room for larger models and context. Larger 14B+ models generally need more memory and run more slowly, especially on CPU. Exact speed and quality depend on the model, quantization, context size, and hardware. Jarvis makes no claim that a local model beats Claude Opus 5.6 or operates faster than OpenAI Skydive.
 
 ## Quick start
 
-1. Install Ollama from its official site and pull a code model that fits your machine, for example `qwen2.5-coder:7b`.
+1. Install Ollama locally and pull a code model that fits your machine, for example `qwen2.5-coder:7b`. The AI model is optional for desktop controls.
 2. In a terminal, from this repo, run:
 
    ```sh
@@ -35,53 +37,54 @@ A small quantized 7B/8B model is a reasonable starting point on a machine with 1
    python companion/server.py
    ```
 
-3. Open `http://127.0.0.1:8765/` to use the desktop control panel. Keep the server running while using the Studio plugin.
-4. In Roblox Studio, enable **Allow HTTP Requests** in Game Settings → Security.
-5. Install `plugin/Jarvis.lua` using Studio's Plugins → Plugins Folder, then restart Studio. Select exactly one Script, LocalScript, or ModuleScript and open Jarvis from the Plugins toolbar.
-6. Open `modeler/index.html` in a browser to build and export a GLB.
+3. Open `http://127.0.0.1:8765/`.
+4. Choose an action, review its request preview, and select **Approve and run**. For pointer actions, use screen coordinates. Use **Capture screenshot** to see the current screen in the panel.
+5. If macOS asks, grant Accessibility permission to the Python host app for mouse/keyboard control. Screen capture may separately require Screen Recording permission.
 
-## Desktop control permissions and safety
+## Cursor and app control
 
-The desktop panel starts in preview mode. It displays the selected action and arguments before running it. App launch, typing, and key presses require a separate **Approve and run** click. The bridge only accepts the action names listed in the panel. It is not a remote access service: it listens on `127.0.0.1` and rejects requests from other hosts. Do not expose the port to your network.
+Jarvis moves the system pointer, so its path and clicks are visible in the app you are using. Set the travel time to make movement easier to follow or nearly immediate. The app launch action accepts an installed macOS app name. Pointer, scroll, and key actions target the foreground app.
 
-macOS may ask you to allow Terminal (or the Python host app) under System Settings → Privacy & Security → Accessibility. Grant that only if you want keyboard and app actions. Screen capture has a separate Screen Recording permission. Without those permissions the API will return an error; Jarvis does not bypass the OS prompt.
+The action panel requires a separate approval click for each command. Keep the computer visible and stop or interrupt an action if the screen is going somewhere unexpected. This starter has no autonomous loop, no continuous screen feed to the model, and no global stop-key hook yet.
 
-Do not use the typing action to submit passwords, payment details, messages, or other sensitive or consequential content. The panel is a local prototype, not an operating-system security boundary.
+## Local model configuration
 
-## Plugin behavior
-
-Jarvis only reads scripts you select and only changes a script after you press **Apply preview**. Each model request contains the selected source and your prompt and stays on the local Ollama endpoint by default. Set `JARVIS_MODEL` and `OLLAMA_URL` before starting the companion to choose the model and server. If you send code to a non-local endpoint, that code leaves your machine.
-
-The first version uses full-source replacement to keep the preview easy to inspect. Back up or version your place before applying generated changes. Review code before applying it.
-
-## Modeler behavior
-
-The modeler uses Three.js from a CDN and exports `.glb` files using the Three.js GLTF exporter. The GLB is a mesh asset; import it into Studio with the 3D Importer and configure collision/rigging there. The workstation does not yet support sculpting, materials, UV editing, or a full CAD workflow.
-
-## Configuration
-
-Environment variables:
+Set these environment variables before starting the companion:
 
 - `JARVIS_HOST` (default `127.0.0.1`; keep it loopback-only)
 - `JARVIS_PORT` (default `8765`)
 - `OLLAMA_URL` (default `http://127.0.0.1:11434`)
 - `JARVIS_MODEL` (default `qwen2.5-coder:7b`)
 
+The optional Studio plugin sends selected script source and your prompt to that endpoint. If you configure a non-local URL, that code leaves your machine.
+
+## Optional Roblox Studio plugin
+
+Enable **Allow HTTP Requests** in Studio's Game Settings → Security. Install `plugin/Jarvis.lua` using Studio's Plugins → Plugins Folder, then restart Studio. Select exactly one Script, LocalScript, or ModuleScript, open Jarvis from the Plugins toolbar, inspect the source, generate a preview, and apply only after reviewing it. The plugin uses full-source replacement; back up or version your place first.
+
+## 3D workstation
+
+Open `modeler/index.html` in a browser to arrange editable primitives and export `jarvis-model.glb`. Import the GLB with Studio's 3D Importer and configure collision/rigging there. The workstation uses Three.js from a CDN, so it needs an internet connection to load that library. It is a primitive-based blockout tool; it does not yet include sculpting, UV editing, or a full CAD workflow.
+
+## Safety and privacy
+
+The companion binds to `127.0.0.1` by default and rejects non-loopback requests. Keep it on loopback; do not expose its port to your network. Mouse and keyboard control require macOS permissions, and Jarvis cannot grant or bypass them. A click or key can submit or change things in the foreground app. Do not type passwords, private information, or consequential content with the prototype.
+
 ## Project map
 
 ```text
-plugin/Jarvis.lua       Roblox Studio dock widget and source preview/apply
-companion/server.py     Local Ollama bridge and explicit desktop action API
-companion/index.html    Desktop control panel with action preview and approval
+companion/server.py     Local model bridge and approved Mac input actions
+companion/index.html    Desktop control panel, action preview, and screenshot view
+plugin/Jarvis.lua       Optional Roblox Studio script preview/apply plugin
 modeler/index.html      Procedural primitive modeling and GLB export
 ```
 
 ## Current limitations
 
-- No Roblox Studio instance was connected while this starter was built, so the plugin has not been installed or exercised in a live place yet.
-- Desktop controls support macOS only and need OS permissions. Actions are user-selected and separately approved; there is no general-purpose autonomous agent loop.
-- The modeler is a primitive-based blockout tool. Future work could add templates, materials, richer geometry tools, and direct Studio handoff.
-- The local model can return incorrect code. Preview and review every change.
+- No Roblox Studio instance was connected while the plugin was built, so it has not been exercised in a live place.
+- Desktop input is macOS-only and uses manually chosen actions and coordinates. It does not visually plan or play games autonomously.
+- Response time depends on the action and machine. Native pointer/key actions are local; AI generation needs model inference and is not instant.
+- Blood is in pre-alpha and is not the model or the speed engine for this project. The desktop input path uses Python's OS automation library.
 
 ## License
 
