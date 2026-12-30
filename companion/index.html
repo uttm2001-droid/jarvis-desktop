@@ -8,12 +8,12 @@
 </style>
 </head>
 <body>
-<h1>Jarvis Desktop</h1><p>Use the visible Mac pointer and keyboard in the foreground app. Choose the action, inspect its exact arguments, then approve it.</p>
+<h1>Jarvis Desktop</h1><p>Use the visible Mac pointer and keyboard in the foreground app. Choose an action, check its arguments, then run it.</p>
 <div class="card"><div id="health">Checking local bridge…</div></div>
 <div class="card"><h2>Action preview</h2>
 <label>Action</label><select id="action"><option value="open_app">Open an installed app</option><option value="move_cursor">Move cursor</option><option value="click">Click</option><option value="scroll">Scroll</option><option value="type_text">Type into focused app</option><option value="press_key">Press an allowed key</option><option value="screenshot">Capture screenshot</option></select>
 <div id="extra"></div><p class="danger">Typing goes to whichever window is focused. Clicks and key presses affect the foreground app. Keep an eye on the screen and use the stop shortcut or move the pointer away to take control.</p>
-<pre id="preview"></pre><button id="run">Approve and run</button><pre id="result"></pre><img id="shot" alt="Latest Jarvis desktop screenshot">
+<pre id="preview"></pre><button id="run">Run action</button><pre id="result"></pre><img id="shot" alt="Latest Jarvis desktop screenshot">
 </div>
 <script>
 const $=s=>document.querySelector(s), actions=$('#action');
@@ -21,6 +21,6 @@ async function health(){try{const r=await fetch('/health');const d=await r.json(
 function requestBody(){const body={action:actions.value};for(const id of ['app','text','key','x','y','duration','button','amount']){const el=$('#'+id);if(el){body[id]=['x','y','duration','amount'].includes(id)?Number(el.value):el.value}}return body}
 function updatePreview(){const b=requestBody();$('#preview').textContent='Request preview:\n'+JSON.stringify(b,null,2)}
 function render(){const a=actions.value;let html='';if(a==='open_app')html='<label>Installed app name</label><input id="app" placeholder="For example: Roblox, Minecraft, or Safari">';if(['move_cursor','click','scroll'].includes(a)){html='<div class="row"><div><label>Screen X</label><input id="x" type="number" min="0" value="500"></div><div><label>Screen Y</label><input id="y" type="number" min="0" value="400"></div></div><label>Cursor travel time (seconds)</label><input id="duration" type="number" min="0" max="5" step="0.05" value="0.25">';if(a==='click')html+='<label>Mouse button</label><select id="button"><option>left</option><option>right</option><option>middle</option></select>';if(a==='scroll')html+='<label>Scroll amount (-20 to 20)</label><input id="amount" type="number" min="-20" max="20" value="3">'}if(a==='type_text')html='<label>Text to type</label><textarea id="text" placeholder="Text will be typed into whichever app is focused"></textarea>';if(a==='press_key')html='<label>Key</label><select id="key"><option>ENTER</option><option>TAB</option><option>ESC</option><option>SPACE</option><option>UP</option><option>DOWN</option><option>LEFT</option><option>RIGHT</option><option>CMD+S</option><option>CMD+Z</option><option>CMD+C</option><option>CMD+V</option></select>';if(a==='screenshot')html='<p>Capture the current desktop to a local temporary image.</p>';$('#extra').innerHTML=html;$('#extra').querySelectorAll('input,textarea,select').forEach(e=>e.addEventListener('input',updatePreview));updatePreview();$('#run').onclick=run}
-async function run(){const body=requestBody();if(!confirm('Run this exact local desktop action?'))return;try{const r=await fetch('/desktop/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,approved:true})});const result=await r.json();$('#result').textContent=JSON.stringify(result,null,2);if(result.status==='captured'){$('#shot').src='/desktop/preview.png?'+Date.now();$('#shot').style.display='block'}}catch(e){$('#result').textContent=String(e)}}
+async function run(){const body=requestBody();try{const r=await fetch('/desktop/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const result=await r.json();$('#result').textContent=JSON.stringify(result,null,2);if(result.status==='captured'){$('#shot').src='/desktop/preview.png?'+Date.now();$('#shot').style.display='block'}}catch(e){$('#result').textContent=String(e)}}
 actions.onchange=render;health();render();
 </script></body></html>
