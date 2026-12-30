@@ -19,7 +19,7 @@ PORT = int(os.getenv("JARVIS_PORT", "8765"))
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODEL = os.getenv("JARVIS_MODEL", "qwen2.5-coder:7b")
 app = FastAPI(title="Jarvis Local Companion", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["null", "http://127.0.0.1:8765", "http://localhost:8765"], allow_methods=["GET", "POST"], allow_headers=["content-type"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:8765"], allow_methods=["GET", "POST"], allow_headers=["content-type"])
 
 class GenerateRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=40000)
