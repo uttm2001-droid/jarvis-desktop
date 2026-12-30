@@ -26,13 +26,17 @@ class GenerateRequest(BaseModel):
     model: str | None = Field(default=None, max_length=120)
 
 class ActionRequest(BaseModel):
-    action: Literal["open_app", "type_text", "press_key", "screenshot"]
-    app: str | None = Field(default=None, max_length=80)
+    action: Literal["open_app", "type_text", "press_key", "screenshot", "move_cursor", "click", "scroll"]
+    app: str | None = Field(default=None, max_length=120)
     text: str | None = Field(default=None, max_length=2000)
     key: str | None = Field(default=None, max_length=40)
+    x: int | None = Field(default=None, ge=0, le=20000)
+    y: int | None = Field(default=None, ge=0, le=20000)
+    duration: float = Field(default=0.25, ge=0, le=5)
+    button: Literal["left", "right", "middle"] = "left"
+    amount: int = Field(default=3, ge=-20, le=20)
     approved: bool = False
 
-ALLOWED_APPS = {"RobloxStudio": "com.roblox.RobloxStudio", "Chrome": "com.google.Chrome", "Safari": "com.apple.Safari", "Finder": "com.apple.finder", "TextEdit": "com.apple.TextEdit", "Calculator": "com.apple.calculator"}
 ALLOWED_KEYS = {"ENTER": "enter", "TAB": "tab", "ESC": "esc", "SPACE": "space", "UP": "up", "DOWN": "down", "LEFT": "left", "RIGHT": "right", "CMD+S": "command+s", "CMD+Z": "command+z", "CMD+C": "command+c", "CMD+V": "command+v"}
 
 @app.get("/")
@@ -79,9 +83,9 @@ def desktop_action(body: ActionRequest):
         import pyautogui
         pyautogui.FAILSAFE = True
         if body.action == "open_app":
-            if body.app not in ALLOWED_APPS:
-                raise HTTPException(400, "Choose an app from the allowlist")
-            subprocess.Popen(["open", "-b", ALLOWED_APPS[body.app]])
+            if not body.app or body.app.startswith("-"):
+                raise HTTPException(400, "Enter an installed app name")
+            subprocess.Popen(["open", "-a", body.app])
             return {"status": "opened", "app": body.app}
         if body.action == "type_text":
             if body.text is None:
@@ -93,6 +97,17 @@ def desktop_action(body: ActionRequest):
                 raise HTTPException(400, "Choose an allowed key")
             pyautogui.hotkey(*ALLOWED_KEYS[body.key].split("+"))
             return {"status": "pressed", "key": body.key}
+        if body.action in {"move_cursor", "click", "scroll"}:
+            if body.x is None or body.y is None:
+                raise HTTPException(400, "Screen X and Y coordinates are required")
+            pyautogui.moveTo(body.x, body.y, duration=body.duration)
+            if body.action == "move_cursor":
+                return {"status": "moved", "x": body.x, "y": body.y}
+            if body.action == "click":
+                pyautogui.click(body.x, body.y, clicks=1, button=body.button)
+                return {"status": "clicked", "x": body.x, "y": body.y, "button": body.button}
+            pyautogui.scroll(body.amount, x=body.x, y=body.y)
+            return {"status": "scrolled", "x": body.x, "y": body.y, "amount": body.amount}
         if body.action == "screenshot":
             path = os.path.join("/tmp", "jarvis-desktop-preview.png")
             pyautogui.screenshot(path)
