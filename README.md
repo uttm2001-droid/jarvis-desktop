@@ -1,6 +1,6 @@
 # Jarvis Desktop
 
-Jarvis is a local-first desktop assistant starter for macOS. It can launch installed apps, move the visible pointer, click, scroll, type, press an approved key, and capture the screen. Each command is shown with its arguments and waits for your approval. The normal OS cursor is used, so you can watch it move and take control at any time.
+Jarvis is a local-first desktop assistant starter for macOS. It can launch installed apps, move the visible pointer, click, scroll, type, press selected keys, and capture the screen. Each command is shown with its arguments; pressing **Run action** executes it directly. The normal OS cursor is used, so you can watch it move and take control at any time.
 
 This is an early, user-steered desktop controller, not an autonomous agent. It does not yet look at a screenshot and decide the next action on its own. You tell it where to move/click and what to type. Its keyboard and pointer actions can be sent to a foreground app, including games, but compatibility varies and this project has not been validated across apps or games.
 
@@ -38,14 +38,14 @@ A small quantized 7B/8B model is a reasonable starting point on a machine with 1
    ```
 
 3. Open `http://127.0.0.1:8765/`.
-4. Choose an action, review its request preview, and select **Approve and run**. For pointer actions, use screen coordinates. Use **Capture screenshot** to see the current screen in the panel.
+4. Choose an action, review its request preview, and select **Run action**. For pointer actions, use screen coordinates. Use **Capture screenshot** to see the current screen in the panel.
 5. If macOS asks, grant Accessibility permission to the Python host app for mouse/keyboard control. Screen capture may separately require Screen Recording permission.
 
 ## Cursor and app control
 
 Jarvis moves the system pointer, so its path and clicks are visible in the app you are using. Set the travel time to make movement easier to follow or nearly immediate. The app launch action accepts an installed macOS app name. Pointer, scroll, and key actions target the foreground app.
 
-The action panel requires a separate approval click for each command. Keep the computer visible and stop or interrupt an action if the screen is going somewhere unexpected. This starter has no autonomous loop, no continuous screen feed to the model, and no global stop-key hook yet.
+Each action runs when you click **Run action**, with no second confirmation prompt. Keep the computer visible and interrupt an action if the screen is going somewhere unexpected. This starter has no autonomous loop, no continuous screen feed to the model, and no global stop-key hook yet.
 
 ## Local model configuration
 
@@ -73,7 +73,7 @@ The companion binds to `127.0.0.1` by default and rejects non-loopback requests.
 ## Project map
 
 ```text
-companion/server.py     Local model bridge and approved Mac input actions
+companion/server.py     Local model bridge and Mac input actions
 companion/index.html    Desktop control panel, action preview, and screenshot view
 plugin/Jarvis.lua       Optional Roblox Studio script preview/apply plugin
 modeler/index.html      Procedural primitive modeling and GLB export
